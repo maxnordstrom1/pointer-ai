@@ -32,7 +32,8 @@ SYSTEM = (
         "pointing at whatever is under the cursor at the center of that close-up, so trust it "
         "over the full screen, which is only context. If there is a third image, it is a tight "
         "crop of exactly what is under the cursor: that is what they mean. ") +
-    "Answer their question about it in plain "
+    "Answer exactly what the user asks, using the image only as context: if they ask "
+    "something specific, answer that, don't describe the image. Plain "
     "language, briefly (under 150 words). No markdown, but write any math as LaTeX "
     "between $ signs, e.g. $N'(t) = 13$. Copy formulas exactly as written on screen; if you "
     "can't read something clearly, say so instead of guessing. Always reply in the language "
@@ -215,7 +216,7 @@ def ask_model(history, question, images_b64):
     body = json.dumps({
         "model": MODEL,
         "stream": True,
-        "think": False,  # ponytail: off for speed; set True for harder questions
+        "think": True,  # ponytail: slower, but small models answer the actual question better
         "messages": messages,
     }).encode()
     req = urllib.request.Request(OLLAMA, body, {"Content-Type": "application/json"})
@@ -389,11 +390,11 @@ def converse(imgs, rect, ocr, mx, my):
         notes = []
         if anchor and not history:  # small models drift to whatever stands out, so name the spot
             notes.append(f"The text under the cursor reads roughly: \"{anchor}\" (machine-read, so "
-                         "symbols may be garbled: take exact math from the image). Answer about that.")
+                         "symbols may be garbled: take exact math from the image).")
         if lang:
             notes.append(f"Reply in {lang}.")
-        if notes:
-            question += "\n\n(" + " ".join(notes) + ")"
+        if notes:  # notes first, question last: small models obey whatever they read last
+            question = "(" + " ".join(notes) + ")\n\nQuestion: " + question
         parts = []
         for piece in answer(history, question, imgs):
             print(piece, end="", flush=True)  # Hammerspoon types it out as it arrives
