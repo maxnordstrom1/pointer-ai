@@ -54,6 +54,8 @@ setInterval(() => {
 if (window.q) { q.focus(); q.addEventListener("keydown", e => {
   if (e.key === "Enter" && q.value.trim() && !q.disabled) { post({ q: q.value }); q.value = "" } }) }
 addEventListener("keydown", e => {
+  // A click in the panel (e.g. to select) takes focus off the box: typing a character brings it back
+  if (window.q && !q.disabled && document.activeElement !== q && e.key.length === 1 && !e.metaKey && !e.ctrlKey) q.focus()
   if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); b.scrollBy(0, e.key === "ArrowUp" ? -40 : 40) }
   if ((e.metaKey || e.ctrlKey) && e.key === "c") post({ copy: String(getSelection()) })
   if ((e.metaKey || e.ctrlKey) && e.key === "a" && document.activeElement !== window.q) { e.preventDefault(); getSelection().selectAllChildren(b) }
